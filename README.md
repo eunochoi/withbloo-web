@@ -1,194 +1,67 @@
+# 위블 (withBloo) 웹
 
-<!-- <h1 align=center>Everstamp</h1> -->
+**어떤 하루든, 모두 나의 기록으로.** 위블은 감정 일기, 습관, 줄이고 싶은 행동에서 잠시 거리를 두는 기록을 모아 돌아보는 서비스입니다.
 
-<img width="1024" alt="main2" src="https://github.com/user-attachments/assets/b0584c8d-a51d-40a6-b3d3-7d1d4b1ba80b" />
+[서비스 소개](https://withbloo.site/intro) · [Android 앱 저장소](https://github.com/eunochoi/withbloo-native)
 
-### 1. 프로젝트 개요
+개인 프로젝트로 기획, 웹 화면과 서버 기능 개발, 배포를 맡았습니다. 웹에서는 로그인 후 기록을 저장하고, 피드에서 일기·습관·거리두기 기록을 날짜순으로 확인하거나 일기 달력에서 원하는 날짜를 찾을 수 있습니다. [기록 피드와 일기 달력 구현](https://github.com/eunochoi/withbloo-web/commit/0a055c71)
 
-- **프로젝트명**
+## 프로젝트 구조
 
-	습관 관리와 감정일기를 한번에, <b>에버스탬프</b>
+브라우저의 React 화면이 Next.js의 Server Actions와 Route Handlers를 호출합니다. 서버는 Prisma를 통해 PostgreSQL의 계정·세션·기록을 읽고 쓰며, 첨부 사진은 OCI Object Storage에 저장합니다.
 
-- **서비스 제공**
-  - 웹사이트 :  [https://everstamp.site 🔗](https://everstamp.site/)
-  - 안드로이드 : [Google Play Store 🔗](https://play.google.com/store/apps/details?id=com.everstamp&pcampaignid=web_share)
-  - Other OS : PWA(Progressive Web Apps) 지원
-- **기획 동기**
+| 코드 위치 | 역할과 기술 |
+| --- | --- |
+| [`next/src/app`](next/src/app) | TypeScript·React·Next.js App Router 기반 화면, API와 인증 라우트 |
+| [`next/src/common/actions`](next/src/common/actions) · [`queries`](next/src/common/queries) | 서버의 기록 조회·변경과 TanStack Query의 화면 데이터 관리 |
+| [`next/src/common/auth`](next/src/common/auth) | Auth.js 로그인 연동, JWT 검증, 갱신 및 서버 세션 관리 |
+| [`next/prisma`](next/prisma) · [`next/src/common/backup`](next/src/common/backup) | PostgreSQL 스키마와 암호화 백업 파일 처리 |
+| [`twa`](twa) | Android에서 웹을 설치할 수 있도록 하는 TWA 빌드 구성 |
 
-  일기 앱과 습관 관리 앱을 별도로 사용할 때 발생하는 불편함을 해소하기 위해 기획하였습니다.
-  프로젝트의 주된 목표는 일기 작성과 습관 관리 기능을 통합하고 멀티 플랫폼을 지원하여 사용자 편의성을 높이는 것 입니다.
-  부가적으로 프로젝트를 진행하며 Next.js 13의 서버 컴포넌트를 활용하여 개발 역량을 강화하고, 외부 라이브러리 사용을 최소화하여 의존도를 낮추는 것을 목표로 하였습니다.
+작성·수정 화면은 경로와 브라우저 기록이 필요한 경우 App Router의 병렬·가로채기 라우트를 사용합니다. 일기와 습관은 일반 경로로 직접 들어갈 때와 목록에서 패널로 열 때 같은 서버 진입점을 사용합니다. 화면 안의 간단한 선택기는 로컬 상태로 제어합니다.
 
-  
+## 웹 인증과 세션 관리
 
-- **프로젝트 설명**
-
-  이 프로젝트는 일기 작성과 습관 관리를 동시에 지원하는 웹 애플리케이션입니다. 관계형 데이터베이스를 활용하여 일기와 습관 정보를 효율적으로 관리하고, 달력 형태, 목록 형태, 필터링, 그래프 등 다양한 방식을 통하여 사용자에게 정보를 제공합니다.
-
-  - **회원가입 & 로그인** : SNS 회원가입 및 로그인 기능을 지원 (카카오, 네이버, 구글)
-  - **일기 작성** : 텍스트, 사진, 감정 표현, 완료된 습관 항목 등으로 이루어진 정보로 일기 작성
-  - **일기 표현 형태**
-    - **달력 형태** : 한 달 동안의 감정 변화와 습관 수행 정도를 한눈에 파악 가능한 달력 형태의 보기 기능
-    - **목록 형태** : 순차적으로 일기 확인이 가능한 목록 형태의 보기 기능 (+필터링(감정, 월), 정렬 기능 지원)
-  - **습관 관리** : 최근 4일 동안의 습관 수행 여부를 체크 (최대 18개까지 목표 습관 추가 가능)
-  - **습관 실천 정보** : 연/월간 성취 파악을 위한 달력, 그래프 형태로 습관 실천 정보 제공 
-  - **멀티 플랫폼 지원** : 데스크탑, 태블릿, 모바일 등 다양한 환경에서 UI 최적화 및 실행 가능
-  - **기타 편의 기능**
-    - 자유로운 습관 목록 순서 변경 기능
-    - 테마 색상 변경 기능 
-
-<!--
-- **개발 회고(velog)**
-	- .
- 	- . -->
-
-<br>
-
-### 2. 프로젝트 기술 스택
-
-- **Front-End**
-
-  ![TypeScript](https://img.shields.io/badge/TypeScript-2f73bf?style=flat&logo=typescript&logoColor=white)
-  ![React](https://img.shields.io/badge/React-5ed2f3?style=flat&logo=React&logoColor=white)
-  ![next](https://img.shields.io/badge/Next.js-black?style=flat&logo=React&logoColor=white)
-  ![nextauth](https://img.shields.io/badge/NextAuth-B428E4?style=flat&logo=React&logoColor=white)
-  ![styledcomponent](https://img.shields.io/badge/styledcomponent-244bdd?style=flat&logo=css3&logoColor=white)
-
-- **Back-End**
-  
-	![nodedotjs](https://img.shields.io/badge/Node.js-ebd81b?style=flat&logo=nodedotjs&logoColor=white)
-	![express](https://img.shields.io/badge/Express.js-7ab800?style=flat&logo=express&logoColor=white)
-	![mysql](https://img.shields.io/badge/MySQL-01718b?style=flat&logo=mysql&logoColor=white)
-	![sequelize](https://img.shields.io/badge/Sequelize-0ca9e7?style=flat&logo=sequelize&logoColor=white)
-
-- **State Management**
-  
-	![reactquery](https://img.shields.io/badge/ReactQuery-f73e51?style=flat&logo=reactquery&logoColor=white)
-	![local](https://img.shields.io/badge/LocalStorage-grey?style=flat&logo=&logoColor=white)
-
-
-- **Server & Security**
-  
-	![amazonec2](https://img.shields.io/badge/EC2-ed8233?style=flat&logo=amazonec2&logoColor=white)
-	![amazons3](https://img.shields.io/badge/S3-da5141?style=flat&logo=amazons3&logoColor=white)
-	![awslambda](https://img.shields.io/badge/Lambda-d26214?style=flat&logo=awslambda&logoColor=white)
-	![NginX](https://img.shields.io/badge/NginX-green?style=flat&logo=nginx&logoColor=white)
-	![letsEncrypt](https://img.shields.io/badge/Let's_Encrypt-blue.svg?logo=let%E2%80%99s-encrypt)
-
-
-<br>
-
-
-### 3. 프로젝트 미리보기
-
-- **소개 페이지 이미지**
-<img width="1080" alt="Screenshot 2024-12-16 at 8 43 39 AM" src="https://github.com/user-attachments/assets/f76be45d-13bb-453f-bf9f-68abfc21308e" />
-
-<br>
-
-- **실행 이미지**
-<img width="1080" alt="everstamp_Preview1" src="https://github.com/user-attachments/assets/0524ecea-597e-4d25-b0b6-8c708504c46c" />
-<h4 align=center > Mobile</h4>
-<img width="1080" alt="everstamp_Preview2" src="https://github.com/user-attachments/assets/dc48a8ed-a6fd-459c-b7b0-09f7bc1ad95d" />
-<h4 align=center > Tablet & Desktop</h4>
-
-
-<!-- 
-- 더 많은 프로젝트 정보 및 이미지는 [노션 페이지](https://eunonote.notion.site/FE-Developer-7fe46851557d45038a8b756146d98929?pvs=4)
- 참조
--->
-
-
-<br>
-
-
-### 4. 프로젝트 구조
-
-<img width="1080" alt="everstamp 구조" src="https://github.com/user-attachments/assets/acd9fbd5-621b-4981-b8f6-edce5240fcb4">
-
-#### Next.js App Router
+초기에는 일반 요청의 인증 미들웨어가 액세스·리프레시 쿠키를 함께 처리했습니다. 화면 요청의 인증과 세션 갱신을 분리하고, 로그인 유지와 세션 폐기를 각 단계에서 어떻게 처리할지 정리했습니다.
 
 ```text
-next/src/app/
-├── (api)/api/auth/
-├── (error)/offline/, unauthorized/
-└── (routes)/
-    ├── (auth)/                # / and /login share LoginClientPage
-    ├── (static)/              # /intro, /privacy, /account-deletion
-    └── (app)/
-        ├── layout.tsx              # children + @panel slot
-        ├── @panel/                 # client navigation overlays
-        │   ├── default.tsx
-        │   ├── [...catchAll]/page.tsx
-        │   ├── (.)diary/           # new, [diaryId], [diaryId]/edit
-        │   └── (.)habit/           # new, order, [habitId], [habitId]/edit
-        ├── home/, calendar/, setting/
-        ├── diary/                  # list, new, [diaryId], [diaryId]/edit
-        │   └── _entries/          # shared server prefetch and hydration
-        └── habit/                  # list, new, order, [habitId], [habitId]/edit
-            └── _entries/
+화면에서 서버 작업 호출 → 인증 갱신 필요 응답 → 갱신 API 호출
+  → 서버에서 리프레시 JWT와 DB 세션 확인 → 토큰 쿠키 교체
+  → 화면에서 원래 서버 작업을 한 번 재시도
 ```
 
-각 `page.tsx`는 Server Component입니다. 화면의 클라이언트 상태와 동작은 `*ClientPage.tsx`에 둡니다. 일기와 습관의 일반 route 및 intercepted route는 동일한 `_entries` 서버 컴포넌트를 사용합니다. Panel은 URL과 브라우저 기록을 사용하며, Picker는 로컬 상태로 열고 닫습니다.
+| 단계 | 변경과 이유 |
+| --- | --- |
+| 갱신 API 분리 | 일반 요청은 짧게 유효한 액세스 JWT로 인증하고, 리프레시 쿠키의 `Path`를 갱신 API로 제한했습니다. 인증 갱신이 필요한 작업은 브라우저가 갱신 성공 후 한 번 다시 요청합니다. [API 분리](https://github.com/eunochoi/withbloo-web/commit/62c435b4) · [자동 갱신](https://github.com/eunochoi/withbloo-web/commit/37f66f78) |
+| 토큰 전달 경로 정리 | 갱신 응답의 JSON에서 액세스 토큰 원문을 제거했습니다. 브라우저는 `Set-Cookie`로 `HttpOnly` 쿠키를 교체하고, 클라이언트 코드는 갱신 성공 여부를 기준으로 동작합니다. [응답 변경](https://github.com/eunochoi/withbloo-web/commit/a8ed799b) |
+| 서버에서 세션 수명 관리 | PostgreSQL에 현재 리프레시 토큰의 해시와 세션의 절대 만료 시각을 보관합니다. 요청 토큰과 저장된 해시가 일치할 때만 조건부 업데이트로 교체합니다. 교체 조건을 충족하지 못하면 세션을 폐기합니다. 로그아웃은 서버 세션을 폐기하고, 계정 삭제는 연결된 세션을 정리합니다. [로테이션](https://github.com/eunochoi/withbloo-web/commit/8d1c7df0) · [로그아웃·계정 삭제](https://github.com/eunochoi/withbloo-web/commit/b099c3c6) |
 
-로그인 화면은 `/`와 `/login`에서 공유합니다. PWA는 `/login`에서 시작하고, 소개 화면은 `/intro`에서 엽니다.
+같은 탭에서 여러 작업이 동시에 갱신을 요청하면 한 요청으로 합칩니다. 여러 탭의 동시 갱신, 연속 발급 시 토큰 고유성, 갱신 응답 유실 뒤 재시도는 추가로 검증할 경계입니다. [클라이언트 재시도](next/src/common/auth/authAction.ts) · [서버 토큰·세션 처리](next/src/common/auth/token.ts)
 
-#### back
+## 첨부 사진 접근과 백업
 
+- 업로드 파일은 서버에서 이미지 형식과 크기를 확인하고 변환합니다. 변환한 이미지의 해시로 저장 객체를 재사용하고, 기록에 연결할 때 요청 계정이 참조할 수 있는 이미지인지 서버에서 확인합니다. 조회에는 유효기간이 있는 서명 URL을 발급합니다. [이미지 저장·권한 변경](https://github.com/eunochoi/withbloo-web/commit/ce901cc7)
+- 기록과 첨부 사진을 비밀번호 기반 AES-256-GCM `.bloo` 파일로 내보냅니다. 복원 전 파일 목록·해시와 SQLite 외래 키를 검사하고, DB의 사진 참조와 백업 파일이 일치하는지 확인합니다. [웹 백업 구현](https://github.com/eunochoi/withbloo-web/commit/02b8645c)
+
+## Next.js 마이그레이션과 운영 배포
+
+- **웹 구조 이전.** 초기 Next.js·Express 구성을 Next.js App Router 중심으로 정리했습니다. 조회와 변경을 서버에서 처리하도록 옮기고 Prisma·PostgreSQL로 데이터 계층을 이전했습니다. [PostgreSQL 스키마](https://github.com/eunochoi/withbloo-web/commit/939d04cc) · [인증 Server Actions](https://github.com/eunochoi/withbloo-web/commit/4fae03ec)
+- **OCI 배포 개선.** 운영 중인 Next.js와 새 빌드가 같은 `.next`를 사용하며 발생한 오류를 계기로 배포 절차를 바꿨습니다. Git 커밋 기준으로 별도 릴리스 디렉터리에서 빌드하고, 새 PM2 프로세스를 내부 포트에서 검증한 뒤 Nginx 트래픽을 전환했습니다. 새 빌드가 운영 산출물을 덮어쓰는 경로를 제거했습니다.
+- **도메인과 로그인 운영.** `withbloo.site`로 이전할 때 HTTPS와 기존 도메인 리디렉션을 구성했습니다. Google OAuth 콜백에 이전 도메인이 남은 원인을 운영 PM2 환경 변수에서 찾아 수정하고, 생성된 콜백 URL을 확인했습니다. Android 웹 설치용 TWA는 APK 서명 인증서 지문과 Digital Asset Links를 연결해 검증했습니다. [TWA 빌드 구성](https://github.com/eunochoi/withbloo-web/commit/9c05e09e) · [소개 페이지 다운로드](https://github.com/eunochoi/withbloo-web/commit/cd40cd93)
+- **운영 DB 변경 검증.** PostgreSQL 데이터베이스 이름을 변경하기 전 덤프를 확보하고, 변경 전후 14개 테이블의 행 수와 Prisma 연결을 확인했습니다.
+
+OCI 배포는 `Git 커밋 → 별도 릴리스 디렉터리 빌드 → PM2 내부 포트 확인 → Nginx 트래픽 전환` 순서로 진행했습니다. 배포·복구 시간 계측과 CI/CD는 후속 과제입니다.
+
+## 로컬 개발
+
+`next/`에서 pnpm으로 의존성을 설치합니다. 로그인과 기록 기능을 실행하려면 로컬 환경에 PostgreSQL 연결, OAuth, 세션 서명 및 OCI Object Storage 설정이 필요합니다.
+
+```sh
+cd next
+pnpm install --frozen-lockfile
+pnpm prisma:generate
+pnpm dev
 ```
-back
-├── app.js
-├── config
-│   └── config.js
-├── function
-│   ├── decrypt.js
-│   └── encrypt.js
-├── middleware
-│   └── tokenCheck.js
-├── migrations/
-├── models
-│   ├── diary.js
-│   ├── habit.js
-│   ├── image.js
-│   ├── index.js
-│   └── user.js
-├── package.json
-├── pnpm-lock.yaml
-├── routes
-│   ├── diary.js
-│   ├── habit.js
-│   ├── image.js
-│   └── user.js
-└── seeders
-```
 
-<br>
-
-
-
-### 5. 개선 예정 사항
-
-- [x] 앱 환경 구축
-  - [x] PWA(웹앱) 기능 추가
-  - [x] 안드로이드 apk 파일 다운로드 기능 추가
-  - [x] play 스토어 등록
-- [x] 편의기능 구현
-  - [x] 목표 습관 커스텀 정렬 기능 추가
-  - [x] 일기 감정별 모아보기 기능 추가
-  - [x] 일기 월별 모아보기 기능 추가
-  - [x] 페이지 이동 시간이 길어지는 경우 로딩 프로그래스바 추가
-- [ ] 회원 탈되 이메일 인증 과정 추가
-  - [x] 달력 컴포넌트 코드 분할, 재사용성 강화 및 최적화 
-- [ ] 코드 정리 및 리렌더링 최적화
-- [ ] 예정 알림 기능 추가
-
-
-<!--
-서버, 클라이언트 컴포넌트
-넥스트 개념
-앱 라우터
-쿠키 연동 제대로 안되던 문제
-라이브러리 사용 최소화
-무엇을 배웠는지
-특징이 무엇인지
--->
+- 개발 스크립트는 포트 `3000`을 사용합니다.
+- `pnpm lint`로 정적 검사, `pnpm test:habit`로 습관 기록 테스트를 실행할 수 있습니다. [나머지 스크립트](next/package.json) · [테스트](next/tests)

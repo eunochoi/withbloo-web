@@ -1,4 +1,4 @@
-# Took 마이그레이션 README
+# Took 웹 마이그레이션 계획
 
 이 문서는 Codex에게 마이그레이션 작업을 맡길 때 보는 간단한 안내서입니다.
 
@@ -137,7 +137,7 @@
 복사해서 쓸 수 있는 요청:
 
 ```text
-AGENTS.md와 codex/migration/README.md를 읽어줘.
+AGENTS.md와 codex/migration/plan.md를 읽어줘.
 codex/migration/tasks.md의 "`front`에 `prisma`, `@prisma/client` 의존성 추가" 작업만 진행해줘.
 themeColor는 DB에서 사용하지 않는다는 결정을 반드시 지켜줘.
 작업 후 검증하고 tasks.md도 업데이트해줘.

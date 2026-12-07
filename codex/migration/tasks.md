@@ -5,7 +5,7 @@
 ## 사용 방법
 
 ```text
-AGENTS.md와 codex/migration/README.md를 읽어줘.
+AGENTS.md와 codex/migration/plan.md를 읽어줘.
 codex/migration/tasks.md에서 [] 작업만 진행해줘.
 끝나면 검증하고 tasks.md도 업데이트해줘.
 ```
