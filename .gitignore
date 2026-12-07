@@ -1,16 +1,32 @@
-.env
-.env.local
-
+# Dependencies and generated files
 node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+/coverage/
+/.next/
+/.next-dev/
+/.next-onboarding-refactor-temp/
+/.next-onboarding-user-temp/
+/out/
+/build/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
 
-md/
-
-everstamp.pem
+# Local environment, keys, and logs
+.env
+.env*.local
+*.pem
 .pem
-
 .DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Documentation files
+# Local scripts and documentation
+/scripts/
+md/
 .cursorignore
 front/docs/
 docs/

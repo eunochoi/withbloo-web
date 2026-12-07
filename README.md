@@ -12,10 +12,10 @@
 
 | 코드 위치 | 역할과 기술 |
 | --- | --- |
-| [`next/src/app`](next/src/app) | TypeScript·React·Next.js App Router 기반 화면, API와 인증 라우트 |
-| [`next/src/common/actions`](next/src/common/actions) · [`queries`](next/src/common/queries) | 서버의 기록 조회·변경과 TanStack Query의 화면 데이터 관리 |
-| [`next/src/common/auth`](next/src/common/auth) | Auth.js 로그인 연동, JWT 검증, 갱신 및 서버 세션 관리 |
-| [`next/prisma`](next/prisma) · [`next/src/common/backup`](next/src/common/backup) | PostgreSQL 스키마와 암호화 백업 파일 처리 |
+| [`src/app`](src/app) | TypeScript·React·Next.js App Router 기반 화면, API와 인증 라우트 |
+| [`src/common/actions`](src/common/actions) · [`queries`](src/common/queries) | 서버의 기록 조회·변경과 TanStack Query의 화면 데이터 관리 |
+| [`src/common/auth`](src/common/auth) | Auth.js 로그인 연동, JWT 검증, 갱신 및 서버 세션 관리 |
+| [`prisma`](prisma) · [`src/common/backup`](src/common/backup) | PostgreSQL 스키마와 암호화 백업 파일 처리 |
 | [`twa`](twa) | Android에서 웹을 설치할 수 있도록 하는 TWA 빌드 구성 |
 
 작성·수정 화면은 경로와 브라우저 기록이 필요한 경우 App Router의 병렬·가로채기 라우트를 사용합니다. 일기와 습관은 일반 경로로 직접 들어갈 때와 목록에서 패널로 열 때 같은 서버 진입점을 사용합니다. 화면 안의 간단한 선택기는 로컬 상태로 제어합니다.
@@ -36,7 +36,7 @@
 | 토큰 전달 경로 정리 | 갱신 응답의 JSON에서 액세스 토큰 원문을 제거했습니다. 브라우저는 `Set-Cookie`로 `HttpOnly` 쿠키를 교체하고, 클라이언트 코드는 갱신 성공 여부를 기준으로 동작합니다. [응답 변경](https://github.com/eunochoi/withbloo-web/commit/a8ed799b) |
 | 서버에서 세션 수명 관리 | PostgreSQL에 현재 리프레시 토큰의 해시와 세션의 절대 만료 시각을 보관합니다. 요청 토큰과 저장된 해시가 일치할 때만 조건부 업데이트로 교체합니다. 교체 조건을 충족하지 못하면 세션을 폐기합니다. 로그아웃은 서버 세션을 폐기하고, 계정 삭제는 연결된 세션을 정리합니다. [로테이션](https://github.com/eunochoi/withbloo-web/commit/8d1c7df0) · [로그아웃·계정 삭제](https://github.com/eunochoi/withbloo-web/commit/b099c3c6) |
 
-같은 탭에서 여러 작업이 동시에 갱신을 요청하면 한 요청으로 합칩니다. 여러 탭의 동시 갱신, 연속 발급 시 토큰 고유성, 갱신 응답 유실 뒤 재시도는 추가로 검증할 경계입니다. [클라이언트 재시도](next/src/common/auth/authAction.ts) · [서버 토큰·세션 처리](next/src/common/auth/token.ts)
+같은 탭에서 여러 작업이 동시에 갱신을 요청하면 한 요청으로 합칩니다. 여러 탭의 동시 갱신, 연속 발급 시 토큰 고유성, 갱신 응답 유실 뒤 재시도는 추가로 검증할 경계입니다. [클라이언트 재시도](src/common/auth/authAction.ts) · [서버 토큰·세션 처리](src/common/auth/token.ts)
 
 ## 첨부 사진 접근과 백업
 
@@ -54,14 +54,13 @@ OCI 배포는 `Git 커밋 → 별도 릴리스 디렉터리 빌드 → PM2 내�
 
 ## 로컬 개발
 
-`next/`에서 pnpm으로 의존성을 설치합니다. 로그인과 기록 기능을 실행하려면 로컬 환경에 PostgreSQL 연결, OAuth, 세션 서명 및 OCI Object Storage 설정이 필요합니다.
+저장소 루트에서 pnpm으로 의존성을 설치합니다. 로그인과 기록 기능을 실행하려면 로컬 환경에 PostgreSQL 연결, OAuth, 세션 서명 및 OCI Object Storage 설정이 필요합니다.
 
 ```sh
-cd next
 pnpm install --frozen-lockfile
 pnpm prisma:generate
 pnpm dev
 ```
 
 - 개발 스크립트는 포트 `3000`을 사용합니다.
-- `pnpm lint`로 정적 검사, `pnpm test:habit`로 습관 기록 테스트를 실행할 수 있습니다. [나머지 스크립트](next/package.json) · [테스트](next/tests)
+- `pnpm lint`로 정적 검사, `pnpm test:habit`로 습관 기록 테스트를 실행할 수 있습니다. [나머지 스크립트](package.json) · [테스트](tests)
