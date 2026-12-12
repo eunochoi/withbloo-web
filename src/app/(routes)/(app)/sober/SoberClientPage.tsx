@@ -20,7 +20,7 @@ import { showNotice } from "@/common/components/ui/Notice/notice";
 import { SoberSortModal } from "@/common/components/features/Sober/SoberSortModal";
 import Toolbar from "@/common/components/ui/Toolbar";
 import ToolbarButton from "@/common/components/ui/ToolbarButton";
-import { AddIcon, FilterIcon, SortIcon } from "@/common/constants/appIcons";
+import { AddIcon, CheckIcon, FilterIcon, SortIcon } from "@/common/constants/appIcons";
 import {
   getSoberSummary,
   SOBER_DAY_MS,
@@ -310,19 +310,20 @@ function SoberFilterPicker({
           <div className="flex flex-col gap-10">
             <SheetSectionHeading icon={FilterIcon} title="필터 조건" />
             <div className="flex flex-col gap-6 pl-7">
-              <label className="flex items-center justify-between gap-3 text-base font-semibold text-theme-text-secondary">
+              <label className="flex min-h-7 cursor-pointer items-center justify-between gap-3 text-base font-semibold text-theme-text-secondary">
                 중요한 항목만 보기
                 <input
                   type="checkbox"
-                  role="switch"
                   checked={important}
-                  onChange={(event) => setImportant(event.target.checked)}
+                  onChange={(event) => setImportant(event.currentTarget.checked)}
                   className="peer sr-only"
                 />
                 <span
                   aria-hidden="true"
-                  className="relative h-7 w-12 shrink-0 rounded-full bg-[rgb(var(--theme-switch-track))] after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-[rgb(var(--theme-switch-thumb))] after:transition-transform peer-checked:bg-theme-accent peer-checked:after:translate-x-5"
-                />
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-theme-text-on-accent transition-colors motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-theme-accent ${important ? 'border-theme-accent/75 bg-theme-accent/75' : 'border-theme-accent/60 bg-theme-surface'}`}
+                >
+                  {important && <CheckIcon className="h-3.5 w-3.5" />}
+                </span>
               </label>
               <section className="space-y-3">
                 <h3 className="text-base font-semibold text-theme-text-secondary">최소 유지 기간</h3>

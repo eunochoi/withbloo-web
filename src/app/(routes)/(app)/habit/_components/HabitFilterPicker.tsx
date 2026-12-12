@@ -1,7 +1,7 @@
 "use client";
 
 import { SheetSectionHeading } from '@/common/components/ui/BottomSheet/SheetSectionHeading';
-import { FilterIcon } from '@/common/constants/appIcons';
+import { CheckIcon, FilterIcon } from '@/common/constants/appIcons';
 import { ContentBottomButton } from '@/common/components/ui/ContentBottomButton';
 
 
@@ -43,19 +43,20 @@ const HabitFilterPicker = ({
         <div className="flex flex-col gap-10">
           <SheetSectionHeading icon={FilterIcon} title="필터 조건" />
           <div className="flex flex-col gap-6 pl-7">
-            <label className="flex items-center justify-between gap-3 text-base font-semibold text-theme-text-secondary">
+            <label className="flex min-h-7 cursor-pointer items-center justify-between gap-3 text-base font-semibold text-theme-text-secondary">
               완료한 항목만 보기
               <input
                 type="checkbox"
-                role="switch"
                 checked={completed}
-                onChange={(event) => setCompleted(event.target.checked)}
+                onChange={(event) => setCompleted(event.currentTarget.checked)}
                 className="peer sr-only"
               />
               <span
                 aria-hidden="true"
-                className="relative h-7 w-12 shrink-0 rounded-full bg-[rgb(var(--theme-switch-track))] transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-[rgb(var(--theme-switch-thumb))] after:transition-transform peer-checked:bg-theme-accent peer-checked:after:translate-x-5"
-              />
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-theme-text-on-accent transition-colors motion-reduce:transition-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-theme-accent ${completed ? 'border-theme-accent/75 bg-theme-accent/75' : 'border-theme-accent/60 bg-theme-surface'}`}
+              >
+                {completed && <CheckIcon className="h-3.5 w-3.5" />}
+              </span>
             </label>
             <section className="flex flex-col gap-3">
               <div className="flex justify-between gap-3">
