@@ -93,7 +93,7 @@ function FeedActivityCard({ item, onOpenMenu }: { item: FeedActivity; onOpenMenu
   const date = format(parseLocalDate(item.date), 'yy년 M월 d일', { locale: ko });
   const hasImages = item.images.length > 0;
   const text = item.memo?.trim() ? item.memo : '';
-  const showRestartPreview = item.kind === 'sober' && item.isRestart;
+  const showRestartPreview = item.kind === 'sober' && item.isRestart && !hasImages;
 
   return (
     <article className="box-border flex w-full shrink-0 flex-col gap-4 py-6 first:pt-0">
